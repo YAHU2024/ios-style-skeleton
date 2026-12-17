@@ -1437,8 +1437,11 @@ class _PopupAnchorState extends State<PopupAnchor> {
     }
     final navigatorBox =
         sheetNavigatorOf(context).context.findRenderObject() as RenderBox?;
-    final origin = renderBox.localToGlobal(Offset.zero, ancestor: navigatorBox);
-    return origin & renderBox.size;
+    // Floating sheets scale the button as well as its position.
+    return MatrixUtils.transformRect(
+      renderBox.getTransformTo(navigatorBox),
+      Offset.zero & renderBox.size,
+    );
   }
 
   Color _sourceColor() {

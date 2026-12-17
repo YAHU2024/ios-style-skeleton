@@ -328,6 +328,53 @@ void main() {
     await back(t);
     await t.pumpWidget(const SizedBox());
   });
+  testWidgets(
+    'overflow menu returns to the painted button in a floating sheet',
+    (t) async {
+      await launch(t, scene: 'many');
+      await press(t, word('示例订阅'));
+      await press(t, button(l.runtimeConfig));
+      await loadedEditor(t);
+      await frames(t, 700);
+
+      final more = find.descendant(
+        of: find.byType(EditorPage),
+        matching: find.byType(PopupAnchor),
+      );
+      final buttonRect = Rect.fromPoints(
+        t.getTopLeft(more),
+        t.getBottomRight(more),
+      );
+      expect(buttonRect.width, lessThan(t.getSize(more).width));
+
+      await t.tap(more);
+      await frames(t, 700);
+      final route =
+          ModalRoute.of(t.element(find.byType(PopupMenu)))
+              as AnchoredPopupRoute;
+      await t.tapAt(const Offset(30, 600));
+      await t.pump();
+      await t.pump(
+        route.reverseTransitionDuration - const Duration(milliseconds: 1),
+      );
+      final anchor = route.anchorOf()!;
+      final navigator =
+          route.navigator!.context.findRenderObject() as RenderBox;
+      expect(
+        navigator.localToGlobal(anchor.topLeft),
+        offsetMoreOrLessEquals(buttonRect.topLeft),
+      );
+      expect(
+        navigator.localToGlobal(anchor.bottomRight),
+        offsetMoreOrLessEquals(buttonRect.bottomRight),
+      );
+      await frames(t, 100);
+      expect(find.byType(PopupMenu), findsNothing);
+      expect(t.getCenter(more), offsetMoreOrLessEquals(buttonRect.center));
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets('H05 group picker', (t) async {
     await launch(t);
     await press(t, word(l.proxyGroup));
