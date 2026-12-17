@@ -1,0 +1,12 @@
+Distribution note for UI Skeleton (2026-12-17)
+
+This directory was included in FlClash commit
+dc3f620159197a3bfeb99f6d70185266d314de42 as part of that repository.
+The upstream file at this path contained only a TODO, not license terms.
+We distribute the integrated work under GNU GPL version 3 as stated in
+FlClash's root README and LICENSE. See ../../LICENSE for the full text.
+No independent license for this directory is asserted here.
+
+The editor includes code derived from code_forge, Copyright (c) 2025
+Athul A S. See ../code_forge/LICENSE for its MIT terms. Dependencies
+retain their own notices. See ../../THIRD_PARTY_NOTICES.md.

@@ -1,0 +1,15 @@
+name: reading_demo
+publish_to: none
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  status_trailing:
+    path: ../packages/status_trailing
+flutter:
+  assets:
+    - NOTICE.txt
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

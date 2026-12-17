@@ -1,0 +1,10 @@
+name: status_trailing
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  prism_ui:
+    path: ../../plugins/prism_ui

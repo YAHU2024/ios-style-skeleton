@@ -1,0 +1,23 @@
+# 动效与手势
+
+[选组件](COMPONENTS.md) · [视觉基础](FOUNDATIONS.md) · [组合示例](RECIPES.md)
+
+
+下表的毫秒数帮助定位源码。弹簧的参数描述响应特性，实际停稳时间还受拖动距离、速度和中断影响。复用整条交互，不把数字复制到页面计时器里。
+
+|动作|原组件及默认参数|验收时观察|
+|---|---|---|
+|按下行或按钮|[PressSurface](../../plugins/prism_ui/lib/press_surface.dart) 有墨迹和着色分支，显现延迟常量 150，墨迹淡出 200，着色释放 250|快速轻点、移出、开始滚动、取消，反馈消退且只触发一次|
+|行展开为页面|[OpenContainer](../../plugins/prism_ui/lib/open_container.dart) 开合弹簧参数各 340|起点与返回落点对应原行，侧滑中断恢复详情，完整返回保留列表位置|
+|滑选子菜单|[PopupAnchor 与 PopupMenu](../../plugins/prism_ui/lib/popup.dart) 停留常量 400，展开弹簧 420、收回 340|按住进入子级、滑回上级、越界取消、快速重开，检查选中值刷新|
+|弹窗和横幅|[Alert 路由](../../plugins/prism_ui/lib/dialog.dart) 404，内含 275 弹簧参数。[Banner](../../plugins/prism_ui/lib/banner.dart) 信息及成功 3 秒，警告 5 秒，错误 6 秒|弹窗区分取消和关闭，提示自动退场，关键信息在页面仍可找到|
+|搜索与切换|[搜索](../../lib/ui/scaffold/scaffold_search_motion.dart) 有独立开合弹簧和 450 收稳参数，[标签淡变](../../plugins/prism_ui/lib/motion.dart) 220、easeInOut|连续开关、收键盘、清空词后恢复，切换不闪旧内容|
+|底栏与成组按钮|[NavigationDock 与 ElasticPress](../../plugins/prism_ui/lib/navigation_dock.dart) 跟踪 120、抬起 250、移动 400、收稳 500 等多组弹簧|按住跨项、越界折返、快速松手再按，焦点和实际页面一致|
+
+新增局部过渡优先沿用同类实现。简单过渡可选 context.motionDuration(midDuration) 或 commonDuration，默认 200 / 300 毫秒。减少动态效果时检查最终内容、焦点、点击和回调，避免等待动画完成才写入。现成控件外再包手势识别器可能抢走长按、滑选和侧滑。
+
+## 修改前先确定作用范围
+
+1. “按钮弹一下”先核对按钮所在层级和反馈类型。检查普通按钮和行的着色或墨迹、底栏的弹性形变、菜单的长按接管。只改一处时先用现有组件参数，改共用曲线时列出受影响入口。
+2. “弹出来改内容”由承载容器管理进入、退出与焦点。单项输入查 [InputDialog 调用](../../lib/views/config/user_agents.dart)，多字段查[端口表单](../../lib/views/config/general/port_form.dart)。保存失败保留编辑状态，返回和点外部按原有草稿约定处理。
+3. “动效慢一点”先辨明按住等待、路由运动、业务加载和横幅停留。分别检查短按、连续操作、反向中断、减少动态效果和最终状态。通过[回归手册](../engineering/TESTING.md)选择测试。截图无法证明手势时序。
