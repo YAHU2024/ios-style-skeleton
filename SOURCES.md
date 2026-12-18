@@ -17,6 +17,10 @@
 - 代理、更新与桌面适配仍有上游协议名、服务标识和兼容常量。Dart 包名保留 fl_clash，服务检查沿用原始 id，在界面中以 Demo A 至 M 展示。离线入口使用样例后端，更新与外链为演示流程。
 - 工程自制的三格面板图标、主应用与阅读示例启动图标和桌面托盘图随整体分发。图册使用离线样例的历史验收截图，见[图片来源与裁切说明](docs/design/images/README.md)。早期 MIT 试验工程及未裁切证据保存在独立的[本地历史档案](docs/history/README.md)。
 
+## 2026-12-18 修改记录
+
+- 在 Prism UI 的 [popup.dart](plugins/prism_ui/lib/popup.dart) 中复用现有玻璃材质插值，调整彩色胶囊菜单展开、收起及中途反向的颜色过渡。
+
 ## 2026-12-17 修改记录
 
 - H1 以离线参考宿主为基础，调整 Android 标识、名称、版本及启动参数。提取资源、配置行共用的 [StatusTrailing](packages/status_trailing/lib/status_trailing.dart)，加入独立阅读示例和回归测试。

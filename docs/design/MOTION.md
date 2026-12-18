@@ -16,6 +16,12 @@
 
 新增局部过渡优先沿用同类实现。简单过渡可选 context.motionDuration(midDuration) 或 commonDuration，默认 200 / 300 毫秒。减少动态效果时检查最终内容、焦点、点击和回调，避免等待动画完成才写入。现成控件外再包手势识别器可能抢走长按、滑选和侧滑。
 
+## 彩色胶囊展开菜单
+
+沿用[自定义配置的导入入口](../../lib/views/profiles/custom/custom.dart#L278)，在工具栏的 PopupAnchor.targetBuilder 中返回 FilledButton，启用时把 open 传给 onPressed。标准和超清模式下，[共享菜单](../../plugins/prism_ui/lib/popup.dart)读取按钮的彩色玻璃样式，沿用菜单的动画进度和 [LiquidGlassStyle.lerp](../../plugins/prism_ui/lib/liquid_glass.dart#L417)。展开时随形变褪色，收起时在原有 500 毫秒的 20% 到 90% 之间恢复。中途关闭从当前颜色继续。普通图标、无底色标题和关闭玻璃时的纯色填充沿用原有过渡。
+
+用[菜单过渡测试](../../test/popup_tint_test.dart)检查深浅主题、三档玻璃、快速关闭和重开。真机上观察菜单文字出现时的可读性和最后一帧交接时的色差。
+
 ## 修改前先确定作用范围
 
 1. “按钮弹一下”先核对按钮所在层级和反馈类型。检查普通按钮和行的着色或墨迹、底栏的弹性形变、菜单的长按接管。只改一处时先用现有组件参数，改共用曲线时列出受影响入口。

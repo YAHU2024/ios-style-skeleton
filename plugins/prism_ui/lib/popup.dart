@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/l10n.dart';
 import 'package:prism_ui/card_surface.dart';
 import 'package:prism_ui/color.dart';
+import 'package:prism_ui/common_button.dart' show FilledButton;
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/divider.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -98,6 +99,17 @@ const _dropletGlyphCurve = Cubic(0.25, 0.1, 0.25, 1);
 // Inside the button by then, the platter stops swelling it and the glass eases
 // back to the button's, so the last frame is the button itself.
 const _dropletAbsorbed = Interval(0.6, 0.9, curve: Curves.easeInOut);
+const _restoreTint = Interval(0.2, 0.9, curve: Curves.easeInOut);
+
+// Fade the button tint while the expanding menu is still small.
+double _openingGlassMix(double expansion) =>
+    Curves.easeOut.transform(expansion.clamp(0.0, 1.0));
+
+// Start at the interrupted opening's mix. Use elapsed time so the droplet's
+// spring overshoot cannot bring the menu tint back after landing.
+double _returnGlassMix(double elapsed, double expansion) =>
+    _openingGlassMix(expansion) *
+    (1 - _restoreTint.transform(elapsed.clamp(0.0, 1.0)));
 
 // As measured on iOS 27 (.agents/architecture.md, Popup Motion): one spring
 // opens the menu, a later one squares off its capsule corners.
@@ -154,6 +166,7 @@ class AnchoredPopupRoute<T> extends PopupRoute<T> {
     this.placement = PopupPlacement.overAnchorEnd,
     this.elevated = false,
     this.sourceColor = Colors.transparent,
+    this.sourceGlass,
     this.sourceImage,
     this.bareSource = false,
     this.modal = true,
@@ -172,6 +185,9 @@ class AnchoredPopupRoute<T> extends PopupRoute<T> {
 
   /// The background of the source control, which the platter starts from.
   final Color sourceColor;
+
+  /// The tinted button pane omitted from the snapshot by withoutPanes.
+  final LiquidGlassStyle? sourceGlass;
 
   /// A snapshot of the source control, drawn inside the platter while the
   /// control itself is hidden; null while it is still being taken.
@@ -364,7 +380,9 @@ class AnchoredPopupRoute<T> extends PopupRoute<T> {
               shadows: menuShadows(colorScheme),
               glass: glass
                   ? (
-                      from: LiquidGlassStyle.regular(colorScheme),
+                      from:
+                          sourceGlass ?? LiquidGlassStyle.regular(colorScheme),
+                      tinted: sourceGlass != null,
                       to: LiquidGlassStyle.menu(colorScheme),
                       rim: LiquidGlassRim.menu(colorScheme),
                       coarse:
@@ -394,6 +412,7 @@ class _PopupUnfoldNotification extends Notification {
 
 typedef _PlatterGlass = ({
   LiquidGlassStyle from,
+  bool tinted,
   LiquidGlassStyle to,
   LiquidGlassRim rim,
   bool coarse,
@@ -896,7 +915,7 @@ class _RenderPopupMorph extends RenderProxyBox {
           style: LiquidGlassStyle.lerp(
             glass.from,
             glass.to,
-            settled,
+            glass.tinted ? _openingGlassMix(settled) : settled,
           ).copyWith(blur: glass.to.blur),
           hold: bounds
               .expandToInclude(_dropAnchor)
@@ -1055,8 +1074,17 @@ class _RenderPopupMorph extends RenderProxyBox {
             [blend],
             firstRadius: math.max(platterRadius, 1e-3),
           ),
-          style: LiquidGlassStyle.lerp(glass.from, glass.to, remaining)
-              .copyWith(
+          style:
+              LiquidGlassStyle.lerp(
+                glass.from,
+                glass.to,
+                glass.tinted
+                    ? _returnGlassMix(
+                        time / _dismissSeconds,
+                        opening?.progress ?? 1,
+                      )
+                    : remaining,
+              ).copyWith(
                 blur: lerpDouble(glass.to.blur, glass.from.blur, absorbed),
               ),
           hold: bounds
@@ -1473,6 +1501,38 @@ class _PopupAnchorState extends State<PopupAnchor> {
     return SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme);
   }
 
+  // A filled button's CardSurface is transparent on glass. Stop at its
+  // background pane, leaving icon buttons and bare menu labels alone.
+  LiquidGlassStyle? _filledButtonGlass() {
+    LiquidGlassStyle? style;
+    void visit(Element element, {bool filled = false}) {
+      if (style != null) {
+        return;
+      }
+      final widget = element.widget;
+      if (widget is LiquidGlass) {
+        if (filled &&
+            widget.style ==
+                LiquidGlassStyle.tinted(
+                  element.colorScheme,
+                  widget.style.tint,
+                )) {
+          style = widget.style;
+        }
+        return;
+      }
+      if (!filled && widget is PressSurface) {
+        return;
+      }
+      element.visitChildren(
+        (child) => visit(child, filled: filled || widget is FilledButton),
+      );
+    }
+
+    context.visitChildElements(visit);
+    return style;
+  }
+
   void _captureSource(
     AnchoredPopupRoute<void> route,
     ValueNotifier<ui.Image?> snapshot,
@@ -1577,13 +1637,17 @@ class _PopupAnchorState extends State<PopupAnchor> {
       return;
     }
     final snapshot = ValueNotifier<ui.Image?>(null);
+    final color = widget.bare ? Colors.transparent : _sourceColor();
     final route = _route = AnchoredPopupRoute<void>(
       barrierLabel: UiLocalizations.of(context).close,
       builder: (context) => widget.popupBuilder(context),
       anchorOf: _sourceRect,
       placement: widget.placement,
       elevated: ElevatedSurfaceTheme.isIn(context),
-      sourceColor: widget.bare ? Colors.transparent : _sourceColor(),
+      sourceColor: color,
+      sourceGlass: !widget.bare && color.a == 0 && LiquidGlassScope.of(context)
+          ? _filledButtonGlass()
+          : null,
       sourceImage: snapshot,
       bareSource: widget.bare,
     );
