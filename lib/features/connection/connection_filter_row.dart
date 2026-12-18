@@ -64,13 +64,15 @@ class ConditionFilterRow<T extends Object, S extends Enum>
                   if (addsConditions)
                     TonalButtonTheme(
                       size: TonalButtonSize.section,
-                      child: AppBarActionButton(
-                        data: IconButtonData(
-                          glyph: AppGlyphs.add,
-                          tooltip: context.appLocalizations.addCondition,
-                          onPressed: () => showConditionDialog<T>(
-                            context,
-                            controller: controller,
+                      child: ElasticPress(
+                        child: AppBarActionButton(
+                          data: IconButtonData(
+                            glyph: AppGlyphs.add,
+                            tooltip: context.appLocalizations.addCondition,
+                            onPressed: () => showConditionDialog<T>(
+                              context,
+                              controller: controller,
+                            ),
                           ),
                         ),
                       ),

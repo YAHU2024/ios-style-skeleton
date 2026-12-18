@@ -33,6 +33,7 @@
 |---|---|---|
 |页面底部加一个主要操作|[Scaffold](../../lib/ui/scaffold/scaffold.dart) 的 primaryAction 或正文 FilledButton|区分忙碌和禁用，提交期间防重复写入|
 |右上角用勾提交|[表单实例](../../lib/views/config/general/port_form.dart) 的 FormPage|校验与提交同一份草稿，失败留在原处|
+|独立圆形添加按钮|[请求筛选行](../../lib/features/connection/connection_filter_row.dart) 用 TonalButtonTheme 配 ElasticPress 和 AppBarActionButton，自绘色点参考[自定义颜色](../../lib/views/theme_color.dart)|保留原命中范围与提示。ListHeader、工具栏和 TonalButtonGroup 已提供弹性，避免重复包裹|
 |一行右侧放刷新按钮|[资源页](../../lib/views/resources.dart) 的 IconButtonData 和 StatusTrailing|用稳定标识关联加载中状态，保留 tooltip，检查点行与点按钮的分工|
 |删除前确认|[对话框](../../lib/common/dialog.dart) 与 [清除示例](../../lib/views/developer.dart)|destructive 仅用于风险动作，确认结果单独处理，取消和外部关闭均不执行|
 

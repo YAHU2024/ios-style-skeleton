@@ -459,25 +459,30 @@ class _AddColorButton extends StatelessWidget {
     final colorScheme = context.colorScheme;
     return Tooltip(
       message: context.appLocalizations.add,
-      child: SizedBox.square(
-        dimension: _ColorSwatch.size,
-        child: PressSurface(
-          fill: Colors.transparent,
-          shape: AppShape.circle,
-          childFills: true,
-          onPressed: onPressed,
-          child: Center(
-            child: Container(
-              width: _ColorSwatch.dot,
-              height: _ColorSwatch.dot,
-              decoration: ShapeDecoration(
-                color: context.raisedSurfaceLevel.colorOf(colorScheme),
-                shape: AppShape.circle,
-              ),
-              child: GlyphIcon(
-                AppGlyphs.add,
-                size: 20,
-                color: colorScheme.onSurfaceVariant,
+      child: ElasticPress(
+        child: SizedBox.square(
+          dimension: _ColorSwatch.size,
+          child: PressSurface(
+            look: PressLook.none,
+            fill: Colors.transparent,
+            shape: AppShape.circle,
+            childFills: true,
+            onPressed: onPressed,
+            child: ElasticHover(
+              child: Center(
+                child: Container(
+                  width: _ColorSwatch.dot,
+                  height: _ColorSwatch.dot,
+                  decoration: ShapeDecoration(
+                    color: context.raisedSurfaceLevel.colorOf(colorScheme),
+                    shape: AppShape.circle,
+                  ),
+                  child: GlyphIcon(
+                    AppGlyphs.add,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ),
           ),

@@ -16,6 +16,20 @@
 
 新增局部过渡优先沿用同类实现。简单过渡可选 context.motionDuration(midDuration) 或 commonDuration，默认 200 / 300 毫秒。减少动态效果时检查最终内容、焦点、点击和回调，避免等待动画完成才写入。现成控件外再包手势识别器可能抢走长按、滑选和侧滑。
 
+## 独立按钮和表单弹出
+
+[请求页添加条件](../../lib/features/connection/connection_filter_row.dart)和[添加自定义颜色](../../lib/views/theme_color.dart)用 [ElasticPress](../../plugins/prism_ui/lib/navigation_dock.dart) 处理轻点放大、按住拉伸和松手回弹。点击、取消和滚动仍由原控件处理。TonalButtonTheme 已关闭普通按压着色，自绘按钮用 PressLook.none 避免叠加墨迹。
+
+[策略组](../../lib/views/profiles/custom/groups.dart)和[附加规则](../../lib/views/profiles/extend/added_rules.dart)沿用 ListHeader 的弹性。点击时立即打开表单。关闭玻璃时，[SheetCover](../../plugins/prism_ui/lib/sheet_navigator.dart) 在当前页仍有按钮回弹时保持底页实时绘制，最后一个按钮复位或移除后恢复快照判断。标准和超清玻璃沿用实时绘制。
+
+## 弹性按钮与预返回
+
+从[工具](../../lib/views/tools.dart)进入请求或主题时，[ListItem.open](../../lib/ui/list_item.dart) 在手机上默认通过 OpenContainer 的 push 打开 [CardPageRoute](../../plugins/prism_ui/lib/page_transition.dart)。显式选用 [zoom](../../plugins/prism_ui/lib/open_container.dart) 还有内层展开快照。两者都沿用原有返回手势和弹簧。
+
+三档玻璃共用按压状态。ElasticPress 从按下到回弹停稳期间，让当前路由和承载它的抽屉保持实时绘制。取消返回时按钮和页面各自复位，完整返回时一起离场。最后一个按钮复位或移除后恢复原快照规则。空白处发起返回仍可用快照。自绘按钮关闭默认着色时，在 PressSurface 的内容中复用 ElasticHover，保持鼠标悬停提示。
+
+[底栏页面](../../lib/pages/home.dart)可以共用同一路由。切页时 TickerMode 暂停隐藏页的弹簧，[ElasticPress](../../plugins/prism_ui/lib/navigation_dock.dart) 同时释放该按钮的快照保护，避免影响当前页。重新显示时按实际按压和回弹状态恢复保护。
+
 ## 排查跳色、重影和叠层
 
 沿着源控件、快照、变形轮廓、目标卡片逐帧查绘制顺序。跳色先核对真实材质、快照排除了什么、动画最后一帧与真实控件首帧是否一致。重影先查同一块背景或阴影是否重复绘制。玻璃层能从快照中排除，纯色填充可能已画入快照。

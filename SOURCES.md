@@ -17,9 +17,14 @@
 - 代理、更新与桌面适配仍有上游协议名、服务标识和兼容常量。Dart 包名保留 fl_clash，服务检查沿用原始 id，在界面中以 Demo A 至 M 展示。离线入口使用样例后端，更新与外链为演示流程。
 - 工程自制的三格面板图标、主应用与阅读示例启动图标和桌面托盘图随整体分发。图册使用离线样例的历史验收截图，见[图片来源与裁切说明](docs/design/images/README.md)。早期 MIT 试验工程及未裁切证据保存在独立的[本地历史档案](docs/history/README.md)。
 
+## 2026-12-18 · 主应用
+
+- [请求筛选行](lib/features/connection/connection_filter_row.dart)和[自定义颜色](lib/views/theme_color.dart)的添加按钮接入弹性按压。
+
 ## 2026-12-17 至 2026-12-18 · Prism UI
 
 - [sheet.dart](plugins/prism_ui/lib/sheet.dart) 统一移动端抽屉顶部圆角，保留底部圆角适配规则。
+- [navigation_dock.dart](plugins/prism_ui/lib/navigation_dock.dart) 和 [sheet_navigator.dart](plugins/prism_ui/lib/sheet_navigator.dart) 按路由记录尚未复位的弹性按压，随 TickerMode 暂停和恢复快照保护。[page_transition.dart](plugins/prism_ui/lib/page_transition.dart)、[open_container.dart](plugins/prism_ui/lib/open_container.dart) 和 [navigator.dart](plugins/prism_ui/lib/navigator.dart) 在预返回和表单转场时保留按钮反馈，复位后恢复快照判断。
 - [popup.dart](plugins/prism_ui/lib/popup.dart) 修正浮动抽屉缩放后的菜单锚点，让按钮准确归位。彩色胶囊菜单开合时连续渐变，关闭玻璃时由同一轮廓绘制背景和阴影，消除叠层。
 
 ## 2026-12-17 · 初始版本

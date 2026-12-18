@@ -149,12 +149,12 @@ class _StillUnderSheetState extends State<_StillUnderSheet> {
 
   void _listen(SheetCover cover) {
     cover.addStatusListener(_handleCoverStatus);
-    cover.betweenDetents.addListener(_update);
+    cover.snapshotChanges.addListener(_update);
   }
 
   void _unlisten(SheetCover cover) {
     cover.removeStatusListener(_handleCoverStatus);
-    cover.betweenDetents.removeListener(_update);
+    cover.snapshotChanges.removeListener(_update);
   }
 
   @override

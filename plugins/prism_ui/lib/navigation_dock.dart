@@ -15,6 +15,7 @@ import 'package:prism_ui/context.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/lens_content.dart';
 import 'package:prism_ui/shape.dart';
+import 'package:prism_ui/sheet_navigator.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
 import 'package:prism_ui/tooltip.dart';
@@ -378,6 +379,8 @@ class _Spring extends ChangeNotifier implements ValueListenable<double> {
   double get value => _value;
 
   double get target => _simulation == null ? _value : _target;
+
+  bool get isAnimating => _simulation != null;
 
   double get velocity => _simulation?.dx(_now - _start) ?? 0;
 
@@ -751,15 +754,42 @@ class _ElasticPressState extends State<ElasticPress>
   var _hovers = 0;
   Offset _origin = Offset.zero;
   bool _releasing = false;
+  VoidCallback? _releaseSnapshotHold;
 
   @override
   void initState() {
     super.initState();
     _lift.addListener(_settle);
+    _pullX.addListener(_settle);
+    _pullY.addListener(_settle);
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncSnapshotHold();
+  }
+
+  // A kept tab can share its route with the visible tab. Its muted springs
+  // cannot settle until it is shown again, so only protect visible motion.
+  void _syncSnapshotHold() {
+    if (!_atRest && TickerMode.valuesOf(context).enabled) {
+      _releaseSnapshotHold ??= SheetCover.holdForPress(context);
+    } else {
+      _releaseSnapshotHold?.call();
+      _releaseSnapshotHold = null;
+    }
+  }
+
+  bool get _atRest =>
+      !_lift.isAnimating &&
+      _lift.value == 0 &&
+      !_pullX.isAnimating &&
+      !_pullY.isAnimating;
+
+  @override
   void dispose() {
+    _releaseSnapshotHold?.call();
     _lift.dispose();
     _hover.dispose();
     _pullX.dispose();
@@ -771,6 +801,7 @@ class _ElasticPressState extends State<ElasticPress>
     _origin = origin;
     _releasing = false;
     _lift.springTo(1, _pressSpring);
+    _syncSnapshotHold();
   }
 
   void _handlePointerDown(PointerDownEvent event) {
@@ -825,11 +856,13 @@ class _ElasticPressState extends State<ElasticPress>
   // A tap lets go before the swell has risen; it rises all the way first, as
   // UIKit lifts the tab bar's lens all the way on a tap.
   void _settle() {
-    if (!_releasing || _lift.value < _liftSnap) {
-      return;
+    if (_releasing && _lift.value >= _liftSnap) {
+      _releasing = false;
+      _lift.springTo(0, _pressSpring);
     }
-    _releasing = false;
-    _lift.springTo(0, _pressSpring);
+    if (_releaseSnapshotHold != null && _atRest) {
+      _syncSnapshotHold();
+    }
   }
 
   Offset _localOf(Offset position) =>

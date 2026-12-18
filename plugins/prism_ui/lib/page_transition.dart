@@ -223,11 +223,19 @@ mixin CardRouteMixin<T> on ModalRoute<T> {
   // Impeller redraws a moving page in full each frame.
   final _motionSnapshot = SnapshotController();
   SheetCover? _sheetCover;
+
+  @protected
+  bool get hasActivePress => _sheetCover?.hasActivePress ?? false;
+
   var _glass = false;
   var _touched = false;
 
   // Frozen, the page a slide brings in would keep a press still fading out.
   void _updateMotionSnapshot() {
+    if (hasActivePress) {
+      _motionSnapshot.allowSnapshotting = false;
+      return;
+    }
     final animation = this.animation!;
     final secondary = secondaryAnimation!;
     final dragged = navigator?.userGestureInProgress ?? false;
@@ -342,7 +350,7 @@ mixin CardRouteMixin<T> on ModalRoute<T> {
       ?..addListener(_handleUserGesture);
     _sheetCover = sheetCoverOfRoute(this)
       ..addStatusListener(_handleSheetCoverStatus)
-      ..betweenDetents.addListener(_updateMotionSnapshot);
+      ..snapshotChanges.addListener(_updateMotionSnapshot);
   }
 
   @override
@@ -356,7 +364,7 @@ mixin CardRouteMixin<T> on ModalRoute<T> {
     _userGesture?.removeListener(_handleUserGesture);
     _sheetCover
       ?..removeStatusListener(_handleSheetCoverStatus)
-      ..betweenDetents.removeListener(_updateMotionSnapshot);
+      ..snapshotChanges.removeListener(_updateMotionSnapshot);
     _nextOverdrag?.removeListener(_copyOverdrag);
     _nextSecondary?.removeStatusListener(_handleNextSecondaryStatus);
     _coveringOverdrag.dispose();

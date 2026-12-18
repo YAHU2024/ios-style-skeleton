@@ -12,6 +12,7 @@ import 'package:prism_ui/drag_back.dart';
 import 'package:prism_ui/keyboard_inset_hold.dart';
 import 'package:prism_ui/navigator.dart';
 import 'package:prism_ui/page_transition.dart';
+import 'package:prism_ui/sheet_navigator.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
 
@@ -385,8 +386,12 @@ class _OpenContainerRoute<T> extends ModalRoute<T>
   /// Scales in place of the page while it zooms, like the page below.
   final _openSnapshot = SnapshotController();
 
+  void _syncOpenSnapshot() {
+    _openSnapshot.allowSnapshotting = !_settled && !hasActivePress;
+  }
+
   void _updateOpenSnapshot() {
-    _openSnapshot.allowSnapshotting = !_settled;
+    _syncOpenSnapshot();
     updateBarItems();
     if (_source case final CardRouteMixin<dynamic> source) {
       source.updateBarItems();
@@ -517,6 +522,7 @@ class _OpenContainerRoute<T> extends ModalRoute<T>
   void install() {
     super.install();
     _dragged.addListener(_updateOpenSnapshot);
+    sheetCoverOfRoute(this).snapshotChanges.addListener(_syncOpenSnapshot);
     animation!.addStatusListener(_handleOpenStatus);
   }
 
@@ -591,6 +597,7 @@ class _OpenContainerRoute<T> extends ModalRoute<T>
     animation!
       ..removeListener(updateBarItems)
       ..removeStatusListener(_handleOpenStatus);
+    sheetCoverOfRoute(this).snapshotChanges.removeListener(_syncOpenSnapshot);
     _dragged.dispose();
     _openSnapshot.dispose();
     _closedSnapshot.dispose();

@@ -41,6 +41,29 @@ class SheetCover extends ProxyAnimation {
   SheetCover._() : super(kAlwaysDismissedAnimation);
 
   final _betweenDetents = ValueNotifier(false);
+  final _presses = ValueNotifier(0);
+
+  bool get hasActivePress => _presses.value > 0;
+
+  late final Listenable snapshotChanges = Listenable.merge([
+    _betweenDetents,
+    _presses,
+  ]);
+
+  /// Keep this page live until the last button finishes springing back.
+  static VoidCallback holdForPress(BuildContext context) {
+    // A page inside a sheet can slide independently of the sheet carrying it.
+    final covers = routesCarrying(context).map(sheetCoverOfRoute).toList();
+    for (final cover in covers) {
+      cover._presses.value++;
+    }
+    return () {
+      for (final cover in covers) {
+        cover._presses.value--;
+      }
+      covers.clear();
+    };
+  }
 
   /// Whether the sheet is dragged or settling between its detents, which its
   /// presentation animation does not show.
@@ -52,7 +75,7 @@ class SheetCover extends ProxyAnimation {
   /// the page then has to show what the touch does. Glass would sample the
   /// snapshot.
   bool snapshotsPage({required bool glass, required bool touched}) =>
-      !glass && !touched && isMoving;
+      !glass && !touched && isMoving && !hasActivePress;
 }
 
 final _covers = Expando<SheetCover>();
