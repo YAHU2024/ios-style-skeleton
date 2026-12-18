@@ -20,6 +20,7 @@
 ## 2026-12-18 · 主应用
 
 - [请求筛选行](lib/features/connection/connection_filter_row.dart)和[自定义颜色](lib/views/theme_color.dart)的添加按钮接入弹性按压。
+- 从 [FlClash 代理分组栏](lib/views/proxies/group_tabs.dart)提取[共享标签栏](lib/widgets/overflow_tabs.dart)，在首次布局时判断菜单占位，绘制时按滚动位置处理边缘渐隐。
 
 ## 2026-12-17 至 2026-12-18 · Prism UI
 

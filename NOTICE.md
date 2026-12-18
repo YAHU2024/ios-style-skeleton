@@ -16,4 +16,6 @@ be311026e8951345a39a9152559aa924fd9dc021
 
 2026-12-18 为请求筛选和自定义颜色的添加按钮补充弹性反馈，并为自定义颜色添加按钮提供悬停提示。调整 Prism UI 的页面快照时机，在各档玻璃模式下保留预返回和表单弹出期间的弹性反馈，并使顶栏操作随抽屉开合连续淡变。
 
+2026-12-18 将代理分组栏提取为共享标签栏，修复首次显示时展开按钮和边缘渐隐延后出现的问题。
+
 You may copy, modify and redistribute this work under the GNU General Public License, version 3. This work is provided without warranty to the extent permitted by law. See LICENSE for the complete terms, also available in the main app under About → GNU GPL v3. Original copyright and license notices remain applicable. Third-party materials retain their own terms.

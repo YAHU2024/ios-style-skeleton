@@ -22,6 +22,7 @@
 |点搜索后标题让位，返回收起来|可展开搜索与筛选条件|Scaffold.searchState、AppBarSearchState、keywords|[搜索外壳](../../lib/ui/scaffold/scaffold.dart)|
 |一行在转圈，其他行还能点|局部异步反馈，按稳定 ID 标记忙碌|StatusTrailing、IconButtonData.isLoading|[资源](../../lib/views/resources.dart#L271)、[订阅](../../lib/views/profiles/profiles.dart#L338)|
 |页面里切换不同内容，保留当前页面|分段选择器，切换同级视图|SegmentedControl、viewSwitcherHeight|[请求](../../lib/views/connection/requests.dart)|
+|标签太多时横滑，也能展开选一个|横向标签栏，放不下时在末端显示菜单|[OverflowTabs](../../lib/widgets/overflow_tabs.dart)、TabController|[代理分组](../../lib/views/proxies/group_tabs.dart)|
 |长按卡片抬起来，松开才换位|拖放重排，区分预览顺序和提交顺序|复用所在页的编辑容器和排序实现|[仪表盘](../../lib/views/dashboard/flow.dart)、[重排测试](../../test/parents_test.dart#L197)|
 
 **相似需求的分界**　点开后要浏览、搜索、再进一层，用下级页。只有几项且当场选完，用单选菜单。要执行不同命令，用操作菜单。几个字段必须一起提交，用表单。丢弃数据要做明确决策，用确认框。操作已经完成，优先在原位更新，必要时用横幅。

@@ -51,6 +51,12 @@ ListItem<DownloadPolicy>.options(
 4. 退出编辑时 showSaveChanges 的 true 表示尝试保存，成功后才退出。false 明确放弃，null 继续编辑。普通删除确认则仅 true 执行。跨 await 使用 context 前检查 mounted。
 5. 刷新时保留可用内容。首次等待可用 NullStatusSwitcher 或 SkeletonText，已空和筛选无结果使用不同提示。按条目标识记录忙碌，使用 [StatusTrailing](../../packages/status_trailing/lib/status_trailing.dart) 替换行尾内容。失败后保留可重试入口。已退出或已切换对象时丢弃过期响应。
 
+## 横向标签和首帧布局
+
+标签可能放不下一行时，参照[代理分组](../../lib/views/proxies/group_tabs.dart)使用 [OverflowTabs](../../lib/widgets/overflow_tabs.dart)。传入和内容页共用的 TabController、按页面顺序排列的 labels 和本地化的 menuTooltip。选中项的保存与恢复留在[父页](../../lib/views/proxies/tab.dart)。
+
+新页面中，能由内容和容器约束确定的按钮显隐与占位，在首次布局时一起决定。用 [WidthBuilder](../../plugins/prism_ui/lib/builder.dart) 取得所在容器的宽度，按未放按钮时的完整宽度判断。标签文字、间距和两端留白刚好放下时隐藏按钮。滚动位置只影响边缘渐隐和选中项定位。用[逐帧测试](../../test/group_tabs_test.dart)对照内容首次出现和稳定后的布局。
+
 ## 复用边界
 
 |层|职责|使用方式|
