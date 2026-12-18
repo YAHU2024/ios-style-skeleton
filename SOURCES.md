@@ -19,7 +19,7 @@
 
 ## 2026-12-18 修改记录
 
-- 在 Prism UI 的 [popup.dart](plugins/prism_ui/lib/popup.dart) 中复用现有玻璃材质插值，调整彩色胶囊菜单展开、收起及中途反向的颜色过渡。
+- 在 Prism UI 的 [popup.dart](plugins/prism_ui/lib/popup.dart) 中复用现有玻璃材质插值，调整彩色胶囊菜单展开、收起及中途反向的颜色过渡。关闭玻璃时分离按钮前景，统一绘制形变背景和阴影。
 
 ## 2026-12-17 修改记录
 

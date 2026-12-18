@@ -12,7 +12,8 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/l10n.dart';
 import 'package:prism_ui/card_surface.dart';
 import 'package:prism_ui/color.dart';
-import 'package:prism_ui/common_button.dart' show FilledButton;
+import 'package:prism_ui/common_button.dart'
+    show ButtonStyle, ButtonTheme, ButtonThemeData, FilledButton;
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/divider.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -102,13 +103,13 @@ const _dropletAbsorbed = Interval(0.6, 0.9, curve: Curves.easeInOut);
 const _restoreTint = Interval(0.2, 0.9, curve: Curves.easeInOut);
 
 // Fade the button tint while the expanding menu is still small.
-double _openingGlassMix(double expansion) =>
+double _openingTintMix(double expansion) =>
     Curves.easeOut.transform(expansion.clamp(0.0, 1.0));
 
 // Start at the interrupted opening's mix. Use elapsed time so the droplet's
 // spring overshoot cannot bring the menu tint back after landing.
-double _returnGlassMix(double elapsed, double expansion) =>
-    _openingGlassMix(expansion) *
+double _returnTintMix(double elapsed, double expansion) =>
+    _openingTintMix(expansion) *
     (1 - _restoreTint.transform(elapsed.clamp(0.0, 1.0)));
 
 // As measured on iOS 27 (.agents/architecture.md, Popup Motion): one spring
@@ -430,6 +431,9 @@ class _CarriedPress {
 /// of it: a menu returns its open sub menu alone, as iOS does.
 class _PopupSurface {
   Rect? Function(RenderBox popup)? rectIn;
+  // The solid button snapshot contains only its label and icon. The
+  // morph owns both the fill and the shadow until the menu takes over.
+  bool solidCapsule = false;
 }
 
 class _PopupScope extends InheritedWidget {
@@ -915,7 +919,7 @@ class _RenderPopupMorph extends RenderProxyBox {
           style: LiquidGlassStyle.lerp(
             glass.from,
             glass.to,
-            glass.tinted ? _openingGlassMix(settled) : settled,
+            glass.tinted ? _openingTintMix(settled) : settled,
           ).copyWith(blur: glass.to.blur),
           hold: bounds
               .expandToInclude(_dropAnchor)
@@ -927,7 +931,8 @@ class _RenderPopupMorph extends RenderProxyBox {
     _paintShadows(context.canvas, path, platter.shift(offset), radius, settled);
     final Color fill;
     if (glass == null) {
-      fill = Color.lerp(_sourceColor, _surfaceColor, settled)!;
+      final mix = surface.solidCapsule ? _openingTintMix(settled) : settled;
+      fill = Color.lerp(_sourceColor, _surfaceColor, mix)!;
     } else {
       fill = _sourceColor.withValues(alpha: _sourceColor.a * (1 - settled));
     }
@@ -1079,7 +1084,7 @@ class _RenderPopupMorph extends RenderProxyBox {
                 glass.from,
                 glass.to,
                 glass.tinted
-                    ? _returnGlassMix(
+                    ? _returnTintMix(
                         time / _dismissSeconds,
                         opening?.progress ?? 1,
                       )
@@ -1096,18 +1101,23 @@ class _RenderPopupMorph extends RenderProxyBox {
         ),
       );
     }
-    // Returning cards keep their own shadow as they fade into the platter's,
-    // which fills under them from the start so the page does not show
-    // through; on glass they stand bare and the platter holds throughout.
+    // Only cards painting their own surface crossfade their shadow.
+    final solid = glass == null && surface.solidCapsule;
     _paintShadows(
       context.canvas,
       path,
       platter.shift(offset),
       platterRadius,
-      remaining * (glass == null ? 1 - reveal : 1.0),
+      remaining * (glass == null && !solid ? 1 - reveal : 1.0),
     );
     final Color fill;
-    if (glass == null) {
+    if (solid) {
+      fill = Color.lerp(
+        _sourceColor,
+        _surfaceColor,
+        _returnTintMix(time / _dismissSeconds, opening?.progress ?? 1),
+      )!;
+    } else if (glass == null) {
       fill = Color.lerp(_surfaceColor, _sourceColor, progress)!;
     } else {
       fill = _sourceColor.withValues(alpha: _sourceColor.a * (1 - remaining));
@@ -1443,6 +1453,7 @@ class PopupAnchor extends StatefulWidget {
 
 class _PopupAnchorState extends State<PopupAnchor> {
   final _sourceKey = GlobalKey();
+  final _foregroundKey = GlobalKey();
   final _sourceHidden = ValueNotifier<bool>(false);
   AnchoredPopupRoute<void>? _route;
   int? _pointer;
@@ -1540,7 +1551,8 @@ class _PopupAnchorState extends State<PopupAnchor> {
     if (!mounted || !route.isActive) {
       return;
     }
-    final boundary = _sourceKey.currentContext?.findRenderObject();
+    final key = route._surface.solidCapsule ? _foregroundKey : _sourceKey;
+    final boundary = key.currentContext?.findRenderObject();
     if (boundary is! RenderRepaintBoundary || !boundary.hasSize) {
       return;
     }
@@ -1651,6 +1663,7 @@ class _PopupAnchorState extends State<PopupAnchor> {
       sourceImage: snapshot,
       bareSource: widget.bare,
     );
+    route._surface.solidCapsule = _foregroundKey.currentContext != null;
     sheetNavigatorOf(context).push(route);
     void reveal() {
       if (mounted) {
@@ -1678,6 +1691,42 @@ class _PopupAnchorState extends State<PopupAnchor> {
     );
   }
 
+  Widget _buildTarget() {
+    final target = widget.targetBuilder(_open);
+    if (widget.bare ||
+        target is! FilledButton ||
+        target.onPressed == null ||
+        LiquidGlassScope.of(context)) {
+      return target;
+    }
+    // The themed background builder receives the padded, aligned foreground
+    // inside CardSurface. Preserve the bar's existing hover wrapper outside it.
+    final theme = ButtonTheme.of(context).filled;
+    final style = target.style;
+    final shape = style?.shape ?? theme?.shape ?? AppShape.full;
+    if (shape != AppShape.full || style?.backgroundBuilder != null) {
+      return target;
+    }
+    return ButtonTheme.merge(
+      data: ButtonThemeData(
+        filled: ButtonStyle(
+          backgroundBuilder: (context, states, child) {
+            final fill =
+                style?.backgroundColor?.resolve(states) ??
+                theme?.backgroundColor?.resolve(states) ??
+                context.colorScheme.primary;
+            final content = fill.a == 1 && fill == context.colorScheme.primary
+                ? RepaintBoundary(key: _foregroundKey, child: child)
+                : child;
+            return theme?.backgroundBuilder?.call(context, states, content) ??
+                content!;
+          },
+        ),
+      ),
+      child: target,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return RawGestureDetector(
@@ -1701,10 +1750,7 @@ class _PopupAnchorState extends State<PopupAnchor> {
         valueListenable: _sourceHidden,
         builder: (_, hidden, child) =>
             Opacity(opacity: hidden ? 0 : 1, child: child),
-        child: RepaintBoundary(
-          key: _sourceKey,
-          child: widget.targetBuilder(_open),
-        ),
+        child: RepaintBoundary(key: _sourceKey, child: _buildTarget()),
       ),
     );
   }
@@ -2763,7 +2809,9 @@ class _PopupMenuState extends State<PopupMenu>
                       rim: step == null
                           ? rim
                           : rim?.scale(_glassSpan.transform(unfold)),
-                      bare: bare,
+                      bare:
+                          bare &&
+                          (glass != null || _surface?.solidCapsule == true),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           minWidth: lerpDouble(
@@ -2991,7 +3039,7 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
   final LiquidGlassStyle? glass;
   final LiquidGlassRim? rim;
 
-  /// Leaves the glass out while the popup's platter bends the backdrop.
+  /// The morph already paints the surface and shadow. Only paint content.
   final bool bare;
 
   @override
@@ -3171,7 +3219,9 @@ class _RenderPopupMenuCard extends RenderProxyBox {
     final radius = _radius;
     final shape = AppShape.all(radius).getOuterPath(rect);
     final glass = _glass;
-    if (glass == null) {
+    if (_bare) {
+      _pane.clear();
+    } else if (glass == null) {
       final canvas = context.canvas;
       final surface = shape.shift(offset);
       final corners = AppRadius.all(radius);
@@ -3182,8 +3232,6 @@ class _RenderPopupMenuCard extends RenderProxyBox {
         );
       }
       canvas.drawPath(surface, Paint()..color = _fill);
-    } else if (_bare) {
-      _pane.clear();
     } else {
       _pane.paint(
         context,

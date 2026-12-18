@@ -18,7 +18,9 @@
 
 ## 彩色胶囊展开菜单
 
-沿用[自定义配置的导入入口](../../lib/views/profiles/custom/custom.dart#L278)，在工具栏的 PopupAnchor.targetBuilder 中返回 FilledButton，启用时把 open 传给 onPressed。标准和超清模式下，[共享菜单](../../plugins/prism_ui/lib/popup.dart)读取按钮的彩色玻璃样式，沿用菜单的动画进度和 [LiquidGlassStyle.lerp](../../plugins/prism_ui/lib/liquid_glass.dart#L417)。展开时随形变褪色，收起时在原有 500 毫秒的 20% 到 90% 之间恢复。中途关闭从当前颜色继续。普通图标、无底色标题和关闭玻璃时的纯色填充沿用原有过渡。
+沿用[自定义配置的导入入口](../../lib/views/profiles/custom/custom.dart#L278)，在工具栏的 PopupAnchor.targetBuilder 中返回 FilledButton，启用时把 open 传给 onPressed。标准和超清模式下，[共享菜单](../../plugins/prism_ui/lib/popup.dart)读取按钮的彩色玻璃样式，沿用菜单的动画进度和 [LiquidGlassStyle.lerp](../../plugins/prism_ui/lib/liquid_glass.dart#L417)。展开时随形变褪色，收起时在原有 500 毫秒的 20% 到 90% 之间恢复。中途关闭从当前颜色继续。
+
+关闭玻璃时，工具栏菜单直接返回使用主题主色的 FilledButton 胶囊。共享菜单仅截取文字和图标，在形变轮廓上统一绘制纯色背景与阴影，按同一进度在主色和菜单底色之间过渡。菜单停稳后由卡片接管背景与阴影。普通图标、无底色标题和其他菜单沿用原有过渡。
 
 用[菜单过渡测试](../../test/popup_tint_test.dart)检查深浅主题、三档玻璃、快速关闭和重开。真机上观察菜单文字出现时的可读性和最后一帧交接时的色差。
 

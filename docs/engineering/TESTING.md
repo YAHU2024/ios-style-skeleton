@@ -6,7 +6,7 @@
 |---|---|---|
 |新设置、确认框、条件显隐|[阅读设置](../../test/design_system_test.dart)、[用量与设置](../../test/usage_requests_settings_test.dart)|隐藏保留、取消不写入、确认一次、文字缩放、减少动态效果|
 |导航、菜单和返回|[父入口](../../test/parents_test.dart)、[路由](../../test/routes_test.dart)、[宿主与手势](../../test/reference_test.dart)|从原入口进入、短滑取消、滑出、重开、滚动位置及离线保护|
-|彩色胶囊菜单|[菜单过渡](../../test/popup_tint_test.dart)|深浅主题、标准与超清玻璃、关闭玻璃、快速反向、普通图标对照。真机在自定义配置页点“导入”，检查褪色、回色和最后一帧交接|
+|彩色胶囊菜单|[菜单过渡](../../test/popup_tint_test.dart)|深浅主题、标准与超清玻璃、关闭玻璃、快速反向、普通图标对照。真机在自定义配置页点“导入”，检查褪色、回色和最后一帧交接。关闭玻璃时检查中途反向没有残留胶囊底色、第二层卡片或重复阴影|
 |配置、导入与表单|[编辑与覆盖](../../test/profiles_import_overrides_test.dart)、[编辑器](../../test/pages/editor_test.dart)|草稿隔离、旧请求回写、保存、丢弃与继续编辑|
 |资源、单行加载与重试|[资源](../../test/resource_demo_test.dart)、[独立示例](../../example/test)|异步结果归属、重复点击、读取进度|
 |备份、访问列表、仪表盘|[离线操作](../../test/backup_access_dashboard_test.dart)|确认前后、失败、恢复与重开|
