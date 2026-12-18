@@ -1,6 +1,6 @@
 # 来源与改动记录
 
-本仓库是基于 FlClash 的独立修改版。2026-12-17 以 [GNU GPL v3](LICENSE) 整体分发。保留文件头、插件许可与第三方声明。详见[改动声明](NOTICE.md)和[第三方清单](THIRD_PARTY_NOTICES.md)。
+本仓库是基于 FlClash 的独立修改版，整体按 [GNU GPL v3](LICENSE) 分发。保留文件头、插件许可与第三方声明。详见[改动声明](NOTICE.md)和[第三方清单](THIRD_PARTY_NOTICES.md)。
 
 |来源|锁定版本与证据|用途|
 |---|---|---|
@@ -17,11 +17,12 @@
 - 代理、更新与桌面适配仍有上游协议名、服务标识和兼容常量。Dart 包名保留 fl_clash，服务检查沿用原始 id，在界面中以 Demo A 至 M 展示。离线入口使用样例后端，更新与外链为演示流程。
 - 工程自制的三格面板图标、主应用与阅读示例启动图标和桌面托盘图随整体分发。图册使用离线样例的历史验收截图，见[图片来源与裁切说明](docs/design/images/README.md)。早期 MIT 试验工程及未裁切证据保存在独立的[本地历史档案](docs/history/README.md)。
 
-## 2026-12-18 修改记录
+## 2026-12-17 至 2026-12-18 · Prism UI
 
-- 在 Prism UI 的 [popup.dart](plugins/prism_ui/lib/popup.dart) 中复用现有玻璃材质插值，调整彩色胶囊菜单展开、收起及中途反向的颜色过渡。关闭玻璃时分离按钮前景，统一绘制形变背景和阴影。
+- [sheet.dart](plugins/prism_ui/lib/sheet.dart) 统一移动端抽屉顶部圆角，保留底部圆角适配规则。
+- [popup.dart](plugins/prism_ui/lib/popup.dart) 修正浮动抽屉缩放后的菜单锚点，让按钮准确归位。彩色胶囊菜单开合时连续渐变，关闭玻璃时由同一轮廓绘制背景和阴影，消除叠层。
 
-## 2026-12-17 修改记录
+## 2026-12-17 · 初始版本
 
 - H1 以离线参考宿主为基础，调整 Android 标识、名称、版本及启动参数。提取资源、配置行共用的 [StatusTrailing](packages/status_trailing/lib/status_trailing.dart)，加入独立阅读示例和回归测试。
 - H2 调整用量、请求、主题、按需、网络、资源配置与测试。对 Prism 的 [popup.dart](plugins/prism_ui/lib/popup.dart) 做零时长直接展示文本的修改。
