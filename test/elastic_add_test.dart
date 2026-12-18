@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 import 'helpers/drag_back.dart';
+import 'helpers/sheet_action.dart';
 import 'helpers/test_app.dart';
 import 'parents_test.dart' show back, button, press, word;
 import 'plugins/code_forge/support.dart' show initEditorNative;
@@ -357,6 +358,10 @@ void main() {
       }
       final context = t.element(add);
       final cover = sheetCoverOf(context);
+      final importAction = find.descendant(
+        of: find.byType(CustomProfileView),
+        matching: find.widgetWithText(FilledButton, l.import),
+      );
       expect(LiquidGlassScope.of(context), mode != LiquidGlassMode.none);
       final snapshot = t
           .widget<SnapshotWidget>(
@@ -364,16 +369,23 @@ void main() {
           )
           .controller;
       await checkDrag(t, add);
+      expect(cover.hasActivePress, isFalse);
       await t.tap(add);
       await frames(t, 120);
       expect(cover.isMoving, isTrue);
+      expect(cover.hasActivePress, isTrue);
+      expectSheetActionFrame(t, importAction, cover);
       expect(snapshot.allowSnapshotting, isFalse);
       await frames(t, 1200);
       expect(find.byType(EditProxyGroupView), findsOneWidget);
+      expect(cover.hasActivePress, isFalse);
       await t.binding.handlePopRoute();
       await frames(t, 120);
       expect(cover.isMoving, isTrue);
-      expect(snapshot.allowSnapshotting, mode == LiquidGlassMode.none);
+      // The add button has settled, but the import action is fading back in.
+      expect(cover.hasActivePress, isFalse);
+      expectSheetActionFrame(t, importAction, cover);
+      expect(snapshot.allowSnapshotting, isFalse);
       await frames(t, 850);
       expect(find.byType(EditProxyGroupView), findsNothing);
       expect(snapshot.allowSnapshotting, isFalse);

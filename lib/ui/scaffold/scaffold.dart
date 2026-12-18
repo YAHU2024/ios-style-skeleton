@@ -585,8 +585,6 @@ class ScaffoldState extends State<Scaffold>
       context,
       isCompactBar(context, isMobileView),
     );
-    // Under a sheet the bar drops its actions, so none reads as the sheet's.
-    final uncovered = ReverseAnimation(sheetCoverOf(context));
     return ScaffoldBar(
       isCompact: isCompact,
       backgroundColor: widget.backgroundColor,
@@ -652,9 +650,10 @@ class ScaffoldState extends State<Scaffold>
                 widget.primaryAction,
                 form,
               ))
-                _presentAction(
-                  FadeTransition(
-                    opacity: uncovered,
+                if (action is SizedBox || action is ActionEdgeGap)
+                  underSearch(action, _actionsUnderSearch)
+                else
+                  _SheetAction(
                     child: underSearch(
                       action,
                       action.key == _searchButtonKey
@@ -662,8 +661,6 @@ class ScaffoldState extends State<Scaffold>
                           : _actionsUnderSearch,
                     ),
                   ),
-                  gap: action is SizedBox || action is ActionEdgeGap,
-                ),
           ],
         );
         return _buildAppBarWrap(appBar, barSearch: barSearch);

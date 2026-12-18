@@ -22,6 +22,12 @@
 
 [策略组](../../lib/views/profiles/custom/groups.dart)和[附加规则](../../lib/views/profiles/extend/added_rules.dart)沿用 ListHeader 的弹性。点击时立即打开表单。关闭玻璃时，[SheetCover](../../plugins/prism_ui/lib/sheet_navigator.dart) 在当前页仍有按钮回弹时保持底页实时绘制，最后一个按钮复位或移除后恢复快照判断。标准和超清玻璃沿用实时绘制。
 
+## 抽屉覆盖时的顶栏操作
+
+[仪表盘](../../lib/views/dashboard/dashboard.dart#L96)的实时状态、编辑和[自定义页](../../lib/views/profiles/custom/custom.dart#L277)的导入都由[共享顶栏](../../lib/ui/scaffold/scaffold_actions.dart#L144)跟随抽屉进度淡出与淡入。新增同类操作放到 Scaffold 的 statusActions、iconActions 或 actions，沿用同一进度处理拖动、取消和反向。
+
+关闭玻璃时，[SheetCover](../../plugins/prism_ui/lib/sheet_navigator.dart) 在抽屉开合期间为这些操作保持实时绘制。按压回弹和顶栏淡变各自生效。间距与暂停显示的标签页不登记，抽屉完全展开后仅切换高度档位时沿用原快照判断。标准和超清玻璃继续实时绘制。
+
 ## 弹性按钮与预返回
 
 从[工具](../../lib/views/tools.dart)进入请求或主题时，[ListItem.open](../../lib/ui/list_item.dart) 在手机上默认通过 OpenContainer 的 push 打开 [CardPageRoute](../../plugins/prism_ui/lib/page_transition.dart)。显式选用 [zoom](../../plugins/prism_ui/lib/open_container.dart) 还有内层展开快照。两者都沿用原有返回手势和弹簧。

@@ -24,6 +24,7 @@
 ## 2026-12-17 至 2026-12-18 · Prism UI
 
 - [sheet.dart](plugins/prism_ui/lib/sheet.dart) 统一移动端抽屉顶部圆角，保留底部圆角适配规则。
+- [sheet_navigator.dart](plugins/prism_ui/lib/sheet_navigator.dart) 在抽屉开合时保护共享顶栏操作的淡变，保留仅切换高度档位时的快照判断。
 - [navigation_dock.dart](plugins/prism_ui/lib/navigation_dock.dart) 和 [sheet_navigator.dart](plugins/prism_ui/lib/sheet_navigator.dart) 按路由记录尚未复位的弹性按压，随 TickerMode 暂停和恢复快照保护。[page_transition.dart](plugins/prism_ui/lib/page_transition.dart)、[open_container.dart](plugins/prism_ui/lib/open_container.dart) 和 [navigator.dart](plugins/prism_ui/lib/navigator.dart) 在预返回和表单转场时保留按钮反馈，复位后恢复快照判断。
 - [popup.dart](plugins/prism_ui/lib/popup.dart) 修正浮动抽屉缩放后的菜单锚点，让按钮准确归位。彩色胶囊菜单开合时连续渐变，关闭玻璃时由同一轮廓绘制背景和阴影，消除叠层。
 

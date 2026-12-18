@@ -42,13 +42,22 @@ class SheetCover extends ProxyAnimation {
 
   final _betweenDetents = ValueNotifier(false);
   final _presses = ValueNotifier(0);
+  final _actionFades = ValueNotifier(0);
 
   bool get hasActivePress => _presses.value > 0;
 
   late final Listenable snapshotChanges = Listenable.merge([
     _betweenDetents,
     _presses,
+    _actionFades,
   ]);
+
+  /// A visible bar action follows this cover's presentation in both directions.
+  /// Moving between detents alone leaves the action fully hidden.
+  VoidCallback registerActionFade() {
+    _actionFades.value++;
+    return () => _actionFades.value--;
+  }
 
   /// Keep this page live until the last button finishes springing back.
   static VoidCallback holdForPress(BuildContext context) {
@@ -75,7 +84,11 @@ class SheetCover extends ProxyAnimation {
   /// the page then has to show what the touch does. Glass would sample the
   /// snapshot.
   bool snapshotsPage({required bool glass, required bool touched}) =>
-      !glass && !touched && isMoving && !hasActivePress;
+      !glass &&
+      !touched &&
+      isMoving &&
+      !hasActivePress &&
+      !(status.isAnimating && _actionFades.value > 0);
 }
 
 final _covers = Expando<SheetCover>();

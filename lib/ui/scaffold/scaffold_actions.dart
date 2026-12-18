@@ -141,8 +141,46 @@ class _KeywordStrip extends StatelessWidget {
 const _maxBarButtons = 3;
 const _maxGroupedActions = 2;
 
-Widget _presentAction(Widget action, {required bool gap}) =>
-    gap ? action : BarItemPresence(child: action);
+/// Under a sheet the bar drops its actions, so none reads as the sheet's.
+class _SheetAction extends StatefulWidget {
+  const _SheetAction({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SheetAction> createState() => _SheetActionState();
+}
+
+class _SheetActionState extends State<_SheetAction> {
+  late ReverseAnimation _uncovered;
+  SheetCover? _registered;
+  VoidCallback? _release;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final cover = sheetCoverOf(context);
+    _uncovered = ReverseAnimation(cover);
+    // Inactive tabs can share the visible page's route.
+    final active = TickerMode.valuesOf(context).enabled ? cover : null;
+    if (_registered != active) {
+      _release?.call();
+      _registered = active;
+      _release = active?.registerActionFade();
+    }
+  }
+
+  @override
+  void dispose() {
+    _release?.call();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BarItemPresence(
+    child: FadeTransition(opacity: _uncovered, child: widget.child),
+  );
+}
 
 Widget _barButton(IconButtonData data, {Widget? icon}) => ElasticPress(
   enabled:
