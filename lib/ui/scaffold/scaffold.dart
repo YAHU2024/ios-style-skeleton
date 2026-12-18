@@ -370,6 +370,8 @@ class ScaffoldState extends State<Scaffold>
       return null;
     }
     final hidden = _sorting;
+    final duration = context.motionDuration(kThemeAnimationDuration);
+    final action = BarItemPresence(child: ElasticPress(child: button));
     return Center(
       child: ExcludeFocus(
         excluding: hidden,
@@ -377,10 +379,10 @@ class ScaffoldState extends State<Scaffold>
           excluding: hidden,
           child: IgnorePointer(
             ignoring: hidden,
-            child: AnimatedOpacity(
+            child: _AnimatedBarFade(
               opacity: hidden ? 0 : 1,
-              duration: context.motionDuration(kThemeAnimationDuration),
-              child: BarItemPresence(child: ElasticPress(child: button)),
+              duration: duration,
+              child: action,
             ),
           ),
         ),

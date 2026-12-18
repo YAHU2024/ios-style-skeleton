@@ -244,7 +244,8 @@ class _UnderBarSearch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
+    return _barFade(
+      context,
       opacity: opacity,
       child: ExcludeFocus(
         excluding: searching,

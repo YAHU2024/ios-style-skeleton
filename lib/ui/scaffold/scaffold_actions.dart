@@ -178,8 +178,60 @@ class _SheetActionState extends State<_SheetAction> {
 
   @override
   Widget build(BuildContext context) => BarItemPresence(
-    child: FadeTransition(opacity: _uncovered, child: widget.child),
+    child: _barFade(context, opacity: _uncovered, child: widget.child),
   );
+}
+
+// Keep the page in the glass capture and isolate opacity updates from it.
+Widget _barFade(
+  BuildContext context, {
+  required Animation<double> opacity,
+  required Widget child,
+}) => LiquidGlassScope.of(context)
+    ? RepaintBoundary(
+        child: LiquidGlassFade(opacity: opacity, child: child),
+      )
+    : FadeTransition(opacity: opacity, child: child);
+
+class _AnimatedBarFade extends ImplicitlyAnimatedWidget {
+  const _AnimatedBarFade({
+    required this.opacity,
+    required super.duration,
+    required this.child,
+  });
+
+  final double opacity;
+  final Widget child;
+
+  @override
+  ImplicitlyAnimatedWidgetState<_AnimatedBarFade> createState() =>
+      _AnimatedBarFadeState();
+}
+
+class _AnimatedBarFadeState
+    extends ImplicitlyAnimatedWidgetState<_AnimatedBarFade> {
+  Tween<double>? _opacity;
+  late Animation<double> _opacityAnimation;
+
+  @override
+  void forEachTween(TweenVisitor<dynamic> visitor) {
+    _opacity =
+        visitor(
+              _opacity,
+              widget.opacity,
+              (value) => Tween<double>(begin: value as double),
+            )
+            as Tween<double>?;
+  }
+
+  @override
+  void didUpdateTweens() {
+    _opacityAnimation = animation.drive(_opacity!);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _barFade(context, opacity: _opacityAnimation, child: widget.child);
 }
 
 Widget _barButton(IconButtonData data, {Widget? icon}) => ElasticPress(

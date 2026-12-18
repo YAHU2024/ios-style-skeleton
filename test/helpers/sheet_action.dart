@@ -12,18 +12,24 @@ void expectSheetActionFrame(WidgetTester t, Finder target, SheetCover cover) {
   final fade = find.ancestor(
     of: target,
     matching: find.byWidgetPredicate(
-      (w) =>
-          w is FadeTransition &&
-          w.opacity is ReverseAnimation &&
-          (w.opacity as ReverseAnimation).parent == cover,
+      (w) => switch (w) {
+        FadeTransition(opacity: ReverseAnimation(:final parent)) ||
+        LiquidGlassFade(
+          opacity: ReverseAnimation(:final parent),
+        ) => parent == cover,
+        _ => false,
+      },
     ),
   );
   expect(fade, findsOneWidget);
-  final render = t.renderObject<RenderAnimatedOpacity>(fade);
+  final render = t.renderObject(fade);
   expect(render.attached, isTrue);
-  final layer = render.debugLayer;
+  final expected = (1 - cover.value) * 255;
+  final layer = render is RenderAnimatedOpacity
+      ? render.debugLayer
+      : t.layerListOf(fade).whereType<OpacityLayer>().first;
   expect(layer, isA<OpacityLayer>());
-  expect((layer as OpacityLayer).alpha, closeTo((1 - cover.value) * 255, 1));
+  expect((layer as OpacityLayer).alpha, closeTo(expected, 1));
 
   final snapshots = t.widgetList<SnapshotWidget>(
     find.ancestor(of: target, matching: find.byType(SnapshotWidget)),

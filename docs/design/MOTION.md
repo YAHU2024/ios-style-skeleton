@@ -28,6 +28,8 @@
 
 关闭玻璃时，[SheetCover](../../plugins/prism_ui/lib/sheet_navigator.dart) 在抽屉开合期间为这些操作保持实时绘制。按压回弹和顶栏淡变各自生效。间距与暂停显示的标签页不登记，抽屉完全展开后仅切换高度档位时沿用原快照判断。标准和超清玻璃继续实时绘制。
 
+标准与超清模式下，[顶栏淡变](../../lib/ui/scaffold/scaffold_actions.dart)复用 [LiquidGlassFade](../../plugins/prism_ui/lib/liquid_glass_capture.dart#L79)，让半透明按钮在淡变中仍能采样页面背景，完全隐藏时停止绘制。抽屉覆盖、[搜索](../../lib/ui/scaffold/scaffold_search.dart)和[排序时的返回按钮](../../lib/ui/scaffold/scaffold.dart)各自沿用已有进度。普通透明度图层在半透明时会截断玻璃采样范围，关闭玻璃时沿用普通淡变。
+
 ## 弹性按钮与预返回
 
 从[工具](../../lib/views/tools.dart)进入请求或主题时，[ListItem.open](../../lib/ui/list_item.dart) 在手机上默认通过 OpenContainer 的 push 打开 [CardPageRoute](../../plugins/prism_ui/lib/page_transition.dart)。显式选用 [zoom](../../plugins/prism_ui/lib/open_container.dart) 还有内层展开快照。两者都沿用原有返回手势和弹簧。
